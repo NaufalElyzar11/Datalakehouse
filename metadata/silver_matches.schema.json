@@ -1,0 +1,73 @@
+{
+  "dataset": "silver_matches",
+  "layer": "silver",
+  "storage": {
+    "engine": "DuckDB",
+    "format": ["duckdb_table", "parquet"],
+    "parquet_path": "s3://silver/mlbb/silver_matches.parquet"
+  },
+  "description": "Cleaned and enriched Mobile Legends match data with derived match time, duration, play time slot, and weather context.",
+  "grain": "one row per match",
+  "primary_key": ["battle_id"],
+  "columns": [
+    {
+      "name": "battle_id",
+      "type": "string",
+      "nullable": false,
+      "description": "Unique identifier of the match"
+    },
+    {
+      "name": "player",
+      "type": "string",
+      "nullable": true,
+      "description": "Player identifier from source platform"
+    },
+    {
+      "name": "match_result",
+      "type": "string",
+      "nullable": false,
+      "description": "Match outcome (Victory or Defeat)"
+    },
+    {
+      "name": "match_start_time",
+      "type": "timestamp",
+      "nullable": false,
+      "description": "Estimated match start time derived from screenshot filename and match duration"
+    },
+    {
+      "name": "match_duration_min",
+      "type": "double",
+      "nullable": true,
+      "description": "Match duration in minutes after cleaning and validation"
+    },
+    {
+      "name": "play_time_slot",
+      "type": "string",
+      "nullable": false,
+      "description": "Categorized time slot based on match start hour"
+    },
+    {
+      "name": "is_rain",
+      "type": "boolean",
+      "nullable": true,
+      "description": "Weather context indicating rain condition on the match date"
+    }
+  ],
+  "source": [
+    {
+      "name": "MLBB Match History",
+      "type": "Google Sheets",
+      "ingest_script": "scripts/ingest_sheets.py"
+    },
+    {
+      "name": "Weather Data",
+      "type": "Open-Meteo API",
+      "ingest_script": "scripts/ingest_weather_api.py"
+    }
+  ],
+  "quality_rules": [
+    "match_duration_min must be between 5 and 60 minutes",
+    "match_start_time must not be null",
+    "match_result must be either Victory or Defeat"
+  ]
+}

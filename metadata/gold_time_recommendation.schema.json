@@ -1,0 +1,53 @@
+{
+  "dataset": "gold_time_recommendation",
+  "layer": "gold",
+  "storage": {
+    "engine": "DuckDB",
+    "format": ["duckdb_table", "parquet"],
+    "parquet_path": "s3://gold/mlbb/gold_time_recommendation.parquet"
+  },
+  "description": "Prescriptive recommendation table indicating optimal time slots for pushing rank based on historical win rate and match volume.",
+  "grain": "one row per time slot and day type",
+  "columns": [
+    {
+      "name": "play_time_slot",
+      "type": "string",
+      "nullable": false,
+      "description": "Time slot category for playing matches"
+    },
+    {
+      "name": "day_type",
+      "type": "string",
+      "nullable": false,
+      "description": "Academic day classification (School Day or Non School Day)"
+    },
+    {
+      "name": "total_match",
+      "type": "integer",
+      "nullable": false,
+      "description": "Number of matches played in the given time slot"
+    },
+    {
+      "name": "winrate",
+      "type": "double",
+      "nullable": false,
+      "description": "Win rate percentage calculated from historical matches"
+    },
+    {
+      "name": "recommendation",
+      "type": "string",
+      "nullable": false,
+      "description": "Prescriptive recommendation derived from win rate and confidence threshold"
+    }
+  ],
+  "derived_from": [
+    {
+      "dataset": "silver_matches",
+      "logic": "Aggregated by play_time_slot and academic day type"
+    }
+  ],
+  "business_rules": [
+    "Time slots with insufficient match volume are labeled as DATA TERBATAS",
+    "Win rate thresholds determine push rank recommendation"
+  ]
+}
